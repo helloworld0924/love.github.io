@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 按鈕計算機</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Inter 字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 基本字體設定 */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* * 這是您提供的按鈕樣式
+         * 我已將 .learn-more 更改為 .calc-button
+         * 並調整了字體大小和邊距
+        */
+        button, a.calc-button { /* 讓 <a> 標籤也共享按鈕的基本樣式 */
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            outline: none;
+            border: 0;
+            vertical-align: middle;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        /* 數字按鈕 (預設樣式) */
+        .calc-button {
+            font-weight: 600;
+            color: #382b22;
+            text-transform: uppercase;
+            padding: 1.25em 0; /* 調整 padding */
+            width: 100%;
+            font-size: 20px; /* 放大字體 */
+            background: #fff0f0;
+            border: 2px solid #b18597;
+            border-radius: 0.75em;
+            transform-style: preserve-3d;
+            transition: background 150ms cubic-bezier(0, 0, 0.58, 1), transform 150ms cubic-bezier(0, 0, 0.58, 1);
+        }
+
+        .calc-button::before {
+            position: absolute;
+            content: '';
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #f9c4d2;
+            border-radius: inherit;
+            box-shadow: 0 0 0 2px #b18597, 0 0.625em 0 0 #ffe3e2;
+            transform: translate3d(0, 0.75em, -1em);
+            transition: transform 150ms cubic-bezier(0, 0, 0.58, 1), box-shadow 150ms cubic-bezier(0, 0, 0.58, 1);
+        }
+
+        .calc-button:hover {
+            background: #ffe9e9;
+            transform: translate(0, 0.25em);
+        }
+
+        .calc-button:hover::before {
+            box-shadow: 0 0 0 2px #b18597, 0 0.5em 0 0 #ffe3e2;
+            transform: translate3d(0, 0.5em, -1em);
+        }
+
+        .calc-button:active {
+            background: #ffe9e9;
+            transform: translate(0em, 0.75em);
+        }
+
+        .calc-button:active::before {
+            box-shadow: 0 0 0 2px #b18597, 0 0 #ffe3e2;
+            transform: translate3d(0, 0, -1em);
+        }
+
+        /* 運算符按鈕樣式 (橘色) */
+        button.operator-button {
+            background: #fffbe6;
+            border: 2px solid #d97706;
+            color: #92400e;
+        }
+        button.operator-button::before {
+            background: #fde68a;
+            box-shadow: 0 0 0 2px #d97706, 0 0.625em 0 0 #fef3c7;
+        }
+        button.operator-button:hover {
+            background: #fffbeb;
+        }
+        button.operator-button:hover::before {
+            box-shadow: 0 0 0 2px #d97706, 0 0.5em 0 0 #fef3c7;
+        }
+        button.operator-button:active {
+            background: #fffbeb;
+        }
+        button.operator-button:active::before {
+            box-shadow: 0 0 0 2px #d97706, 0 0 #fef3c7;
+        }
+
+        /* 等於按鈕樣式 (綠色) */
+        button.equals-button {
+            background: #f0fdf4;
+            border: 2px solid #15803d;
+            color: #14532d;
+        }
+        button.equals-button::before {
+            background: #bbf7d0;
+            box-shadow: 0 0 0 2px #15803d, 0 0.625em 0 0 #dcfce7;
+        }
+        button.equals-button:hover {
+            background: #f0fdf4;
+        }
+        button.equals-button:hover::before {
+            box-shadow: 0 0 0 2px #15803d, 0 0.5em 0 0 #dcfce7;
+        }
+        button.equals-button:active {
+            background: #f0fdf4;
+        }
+        button.equals-button:active::before {
+            box-shadow: 0 0 0 2px #15803d, 0 0 #dcfce7;
+        }
+
+        /* 清除按鈕樣式 (紅色) */
+        button.clear-button {
+            background: #fef2f2;
+            border: 2px solid #b91c1c;
+            color: #991b1b;
+        }
+        button.clear-button::before {
+            background: #fca5a5;
+            box-shadow: 0 0 0 2px #b91c1c, 0 0.625em 0 0 #fee2e2;
+        }
+        button.clear-button:hover {
+            background: #fef2f2;
+        }
+        button.clear-button:hover::before {
+            box-shadow: 0 0 0 2px #b91c1c, 0 0.5em 0 0 #fee2e2;
+        }
+        button.clear-button:active {
+            background: #fef2f2;
+        }
+        button.clear-button:active::before {
+            box-shadow: 0 0 0 2px #b91c1c, 0 0 #fee2e2;
+        }
+
+        /* * 修復: 
+         * 確保 .hidden 類別可以強制隱藏 .calc-button 
+         * (因為 a.calc-button 設置了 display: inline-block)
+        */
+        a.calc-button.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-200 min-h-screen flex items-center justify-center p-4">
+
+    <!-- 計算機主體 -->
+    <div id="calculator-body" class="calculator-body bg-white p-6 rounded-2xl shadow-2xl w-full max-w-sm">
+        
+        <!-- 顯示螢幕 -->
+        <div id="display" class="bg-gray-100 text-right p-4 rounded-lg mb-6 text-4xl font-mono text-gray-800 break-all h-20 flex items-center justify-end">
+            0
+        </div>
+
+        <!-- 按鈕網格 -->
+        <div class="calculator-keys grid grid-cols-4 gap-4">
+            
+            <!-- 第一行 -->
+            <button class="calc-button clear-button col-span-4" data-value="clear">C</button>
+
+            <!-- 第二行 -->
+            <button class="calc-button" data-value="7">7</button>
+            <button class="calc-button" data-value="8">8</button>
+            <button class="calc-button" data-value="9">9</button>
+            <button class="calc-button operator-button" data-value="/">/</button>
+
+            <!-- 第三行 -->
+            <button class="calc-button" data-value="4">4</button>
+            <button class="calc-button" data-value="5">5</button>
+            <button class="calc-button" data-value="6">6</button>
+            <button class="calc-button operator-button" data-value="*">*</button>
+
+            <!-- 第四行 -->
+            <button class="calc-button" data-value="1">1</button>
+            <button class="calc-button" data-value="2">2</button>
+            <button class="calc-button" data-value="3">3</button>
+            <button class="calc-button operator-button" data-value="-">-</button>
+
+            <!-- 第五行 -->
+            <button class="calc-button" data-value="0">0</button>
+            <button class="calc-button" data-value=".">.</button>
+            <button class="calc-button equals-button" data-value="=">=</button>
+            <button class="calc-button operator-button" data-value="+">+</button>
+
+        </div>
+    </div>
+
+    <!-- 隱藏的連結按鈕 (使用預設的 calc-button 樣式) -->
+    <a href="./index.html" id="link-button" class="calc-button hidden text-center" style="text-decoration: none; width: 300px; padding-top: 1.25em; padding-bottom: 1.25em;" target="_blank" rel="noopener noreferrer">
+        <img src="./下載.png" style="width: 100%; height: 100%;">
+    </a>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const display = document.getElementById('display');
+            const keys = document.querySelector('.calculator-keys');
+            // 獲取計算機主體和連結按鈕
+            const calculatorBody = document.getElementById('calculator-body');
+            const linkButton = document.getElementById('link-button');
+
+            let displayValue = '0';
+            let firstOperand = null;
+            let operator = null;
+            let waitingForSecondOperand = false;
+
+            // 更新顯示
+            function updateDisplay() {
+                display.textContent = displayValue;
+
+                // 檢查是否為 "335"
+                if (display.textContent === '335') {
+                    // 隱藏計算機
+                    calculatorBody.classList.add('hidden');
+                    // 顯示連結按鈕
+                    linkButton.classList.remove('hidden');
+                }
+            }
+            updateDisplay(); // 初始顯示 0
+
+            // 處理按鍵點擊
+            keys.addEventListener('click', (event) => {
+                const { target } = event;
+                if (!target.matches('button')) {
+                    return;
+                }
+
+                const value = target.dataset.value;
+
+                switch (value) {
+                    case '+':
+                    case '-':
+                    case '*':
+                    case '/':
+                        handleOperator(value);
+                        break;
+                    case '.':
+                        inputDecimal(value);
+                        break;
+                    case 'clear':
+                        resetCalculator();
+                        break;
+                    case '=':
+                        handleEquals();
+                        break;
+                    default:
+                        // 檢查是否為數字
+                        if (Number.isInteger(parseFloat(value))) {
+                            inputDigit(value);
+                        }
+                }
+                updateDisplay();
+            });
+
+            // 輸入數字
+            function inputDigit(digit) {
+                if (waitingForSecondOperand) {
+                    displayValue = digit;
+                    waitingForSecondOperand = false;
+                } else {
+                    displayValue = displayValue === '0' ? digit : displayValue + digit;
+                }
+            }
+
+            // 輸入小數點
+            function inputDecimal(dot) {
+                if (waitingForSecondOperand) {
+                    displayValue = '0.';
+                    waitingForSecondOperand = false;
+                    return;
+                }
+                if (!displayValue.includes(dot)) {
+                    displayValue += dot;
+                }
+            }
+
+            // 處理運算符
+            function handleOperator(nextOperator) {
+                const inputValue = parseFloat(displayValue);
+
+                if (operator && waitingForSecondOperand) {
+                    // 如果用戶連續按運算符，替換掉前一個
+                    operator = nextOperator;
+                    return;
+                }
+
+                if (firstOperand === null) {
+                    firstOperand = inputValue;
+                } else if (operator) {
+                    // 如果已有運算符，先計算結果
+                    const result = performCalculation();
+                    displayValue = `${parseFloat(result.toFixed(7))}`;
+                    firstOperand = result;
+                }
+
+                waitingForSecondOperand = true;
+                operator = nextOperator;
+            }
+
+            // 處理等號
+            function handleEquals() {
+                if (operator === null || waitingForSecondOperand) {
+                    // 如果沒有運算符，或剛按過運算符，按等號無效
+                    return;
+                }
+                
+                // 執行計算
+                const result = performCalculation();
+                
+                // 檢查結果是否為 NaN 或 Infinity
+                if (!isFinite(result)) {
+                    displayValue = '錯誤';
+                    firstOperand = null;
+                    operator = null;
+                    waitingForSecondOperand = true;
+                } else {
+                    displayValue = `${parseFloat(result.toFixed(7))}`;
+                    firstOperand = null; // 為下一次計算重置
+                    operator = null;
+                    waitingForSecondOperand = true; // 允許輸入新數字
+                }
+            }
+
+            // 執行計算
+            const performCalculation = () => {
+                const inputValue = parseFloat(displayValue);
+                if (operator === '+') return firstOperand + inputValue;
+                if (operator === '-') return firstOperand - inputValue;
+                if (operator === '*') return firstOperand * inputValue;
+                if (operator === '/') {
+                    if (inputValue === 0) {
+                        return Infinity; // 處理除以零
+                    }
+                    return firstOperand / inputValue;
+                }
+                return inputValue; // 應該不會發生
+            };
+
+            // 重置計算機
+            function resetCalculator() {
+                displayValue = '0';
+                firstOperand = null;
+                operator = null;
+                waitingForSecondOperand = false;
+
+                // 如果計算機是隱藏的，也把它顯示回來
+                if (calculatorBody.classList.contains('hidden')) {
+                    calculatorBody.classList.remove('hidden');
+                    linkButton.classList.add('hidden');
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

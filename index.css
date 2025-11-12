@@ -1,0 +1,113 @@
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff; /* 設置背景色，類似您圖片中的白色背景 */
+        }
+
+        body {
+            display: grid;
+            place-items: center;
+            font-family: "Hachi Maru Pop", cursive;       
+            padding: 1rem; 
+            box-sizing: border-box; /* 確保 padding 不會導致 body 溢出 */
+        }
+
+        .book {
+            position: relative;
+            border-radius: 10px;            
+            width: 100%; /* 佔滿 body 的 100% (body 有 padding) */
+            max-width: 420px; /* 最大寬度不變 */
+            aspect-ratio: 420 / 600; /* 保持 420:600 的高寬比 */
+            height: auto; /* 高度自動計算 */
+            background-color: #ffe9e9;
+            -webkit-box-shadow: 1px 1px 12px #000;
+            box-shadow: 1px 1px 12px #000;
+            -webkit-transform: preserve-3d;
+            -ms-transform: preserve-3d;
+            transform: preserve-3d;
+            -webkit-perspective: 2000px;
+            perspective: 2000px;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            align-items: center;
+            color: #000;
+            flex-direction: column; 
+        }
+
+        .cover {
+            top: 0;
+            position: absolute;
+            
+            /* --- 樣式修改 --- */
+            /* 恢復底色 */
+            background-color: #ffe9e9;
+
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            cursor: pointer;
+            -webkit-transition: all 0.5s;
+            transition: all 0.5s;
+            -webkit-transform-origin: 0;
+            -ms-transform-origin: 0;
+            transform-origin: 0;
+            -webkit-box-shadow: 1px 1px 12px #000;
+            box-shadow: 1px 1px 12px #000;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            
+            /* 確保 ::before 偽元素不會超出圓角 */
+            overflow: hidden;
+            /* 確保 .cover 是一個定位上下文 */
+            position: absolute; /* (它原本就是 absolute，很好) */
+        }
+
+        /* --- 新增 --- */
+        /* 使用偽元素來放背景圖並設置透明度 */
+        .cover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+
+            /* 將圖片樣式移到這裡 */
+            background-image: url('./下載.png');
+            background-repeat: repeat;
+            background-size: 10%; 
+            opacity: 0.5;
+
+            z-index: 0;
+        }
+        /* --- 結束新增 --- */
+
+
+        .book:hover .cover {
+            -webkit-transition: all 0.5s;
+            transition: all 0.5s;
+            -webkit-transform: rotatey(-80deg);
+            -ms-transform: rotatey(-80deg);
+            transform: rotatey(-80deg);
+        }
+
+        p {
+            font-size: 12px;           
+        }
+
+        /* --- 新增 --- */
+        /* 確保 p 標籤在背景圖之上 */
+        .cover p {
+            position: relative;
+            z-index: 1;
+        }
